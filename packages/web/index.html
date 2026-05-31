@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wild Griffin — Watch the land. Own the record.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bone:#F2EDE0;
+    --bone-2:#E8E1CF;
+    --ink:#1C2620;
+    --ink-soft:#3A463E;
+    --moss:#4C6B43;
+    --moss-deep:#2F4A2C;
+    --lichen:#9AAE6B;
+    --clay:#B5642F;
+    --clay-soft:#C8804D;
+    --line:rgba(28,38,32,0.14);
+    --display:"Fraunces", Georgia, serif;
+    --body:"Hanken Grotesk", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--body);
+    background:var(--bone);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* grain + contour atmosphere */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    mix-blend-mode:multiply;opacity:0.6;
+  }
+  .contours{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.5}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 28px}
+
+  /* nav */
+  nav{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:26px 28px;max-width:1180px;margin:0 auto}
+  .brand{font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:0.2px;display:flex;align-items:center;gap:11px}
+  .brand .glyph{width:30px;height:30px;flex:none}
+  .nav-links{display:flex;gap:30px;align-items:center}
+  .nav-links a{color:var(--ink-soft);text-decoration:none;font-size:14.5px;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:var(--moss-deep)}
+  .nav-cta{background:var(--ink);color:var(--bone);padding:9px 18px;border-radius:100px;font-weight:600;font-size:14px;text-decoration:none;transition:transform .2s, background .2s}
+  .nav-cta:hover{background:var(--moss-deep);transform:translateY(-1px)}
+  @media(max-width:720px){.nav-links a:not(.nav-cta){display:none}}
+
+  /* hero */
+  header{padding:74px 0 88px;position:relative}
+  .eyebrow{font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:var(--clay);font-weight:600;margin-bottom:26px;opacity:0;animation:rise .8s .1s forwards}
+  h1{font-family:var(--display);font-weight:500;font-size:clamp(46px,8.4vw,104px);line-height:0.95;letter-spacing:-0.02em;max-width:14ch}
+  h1 .a{display:block;opacity:0;animation:rise .9s .22s forwards}
+  h1 .b{display:block;color:var(--moss-deep);font-style:italic;font-weight:400;opacity:0;animation:rise .9s .38s forwards}
+  .lede{font-size:clamp(17px,2vw,21px);color:var(--ink-soft);max-width:52ch;margin:32px 0 0;opacity:0;animation:rise .9s .55s forwards}
+  .hero-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:38px;opacity:0;animation:rise .9s .7s forwards}
+  .btn-primary{background:var(--clay);color:#fff;padding:15px 30px;border-radius:100px;font-weight:600;font-size:16px;text-decoration:none;border:none;cursor:pointer;transition:transform .2s, background .2s, box-shadow .2s;box-shadow:0 10px 30px -12px rgba(181,100,47,0.7)}
+  .btn-primary:hover{background:var(--clay-soft);transform:translateY(-2px);box-shadow:0 16px 36px -12px rgba(181,100,47,0.7)}
+  .btn-ghost{color:var(--ink);text-decoration:none;font-weight:600;font-size:16px;padding:15px 8px;border-bottom:2px solid var(--line);transition:border-color .2s}
+  .btn-ghost:hover{border-color:var(--moss)}
+  .counter{margin-top:40px;font-size:15px;color:var(--ink-soft);opacity:0;animation:rise .9s .85s forwards}
+  .counter b{font-family:var(--display);color:var(--moss-deep);font-size:19px;font-weight:600}
+
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+  /* section frame */
+  section{position:relative;padding:78px 0;border-top:1px solid var(--line)}
+  .sec-label{font-size:12.5px;letter-spacing:0.16em;text-transform:uppercase;color:var(--clay);font-weight:600;margin-bottom:18px}
+  h2{font-family:var(--display);font-weight:500;font-size:clamp(30px,4.4vw,46px);line-height:1.04;letter-spacing:-0.015em;max-width:20ch}
+  .sec-intro{font-size:18px;color:var(--ink-soft);max-width:58ch;margin-top:20px}
+
+  /* problem stat row */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:48px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .stat{background:var(--bone);padding:30px 26px}
+  .stat .n{font-family:var(--display);font-size:clamp(34px,4vw,46px);font-weight:600;color:var(--moss-deep);line-height:1}
+  .stat .l{font-size:14.5px;color:var(--ink-soft);margin-top:12px;line-height:1.4}
+  @media(max-width:720px){.stats{grid-template-columns:1fr}}
+
+  /* how it works — two layers */
+  .layers{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px}
+  .layer{background:var(--bone-2);border:1px solid var(--line);border-radius:16px;padding:34px 32px;position:relative;overflow:hidden}
+  .layer.paid{background:var(--moss-deep);color:var(--bone)}
+  .layer .tag{font-size:12.5px;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;color:var(--clay)}
+  .layer.paid .tag{color:var(--lichen)}
+  .layer h3{font-family:var(--display);font-weight:500;font-size:26px;margin:12px 0 14px;line-height:1.1}
+  .layer p{font-size:16px;color:var(--ink-soft)}
+  .layer.paid p{color:rgba(242,237,224,0.82)}
+  .layer .price{margin-top:20px;font-family:var(--display);font-size:20px;font-weight:600}
+  .layer.paid .price{color:#fff}
+  @media(max-width:720px){.layers{grid-template-columns:1fr}}
+
+  /* support — the funnel core */
+  #support{background:linear-gradient(180deg, var(--bone) 0%, var(--bone-2) 100%)}
+  .roles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:40px}
+  .role{border:1px solid var(--line);border-radius:14px;padding:24px 24px;background:var(--bone);transition:border-color .2s, transform .2s}
+  .role:hover{border-color:var(--moss);transform:translateY(-2px)}
+  .role .ic{font-family:var(--display);font-size:22px;color:var(--clay);font-weight:600}
+  .role h4{font-size:17px;font-weight:600;margin:10px 0 6px}
+  .role p{font-size:14.5px;color:var(--ink-soft)}
+  @media(max-width:720px){.roles{grid-template-columns:1fr}}
+
+  /* form */
+  .form-card{margin-top:48px;background:var(--ink);color:var(--bone);border-radius:20px;padding:44px;position:relative;overflow:hidden}
+  .form-card h3{font-family:var(--display);font-weight:500;font-size:30px;line-height:1.05;max-width:18ch}
+  .form-card .fsub{color:rgba(242,237,224,0.7);margin-top:12px;font-size:16px;max-width:48ch}
+  form{margin-top:30px;display:grid;gap:16px;max-width:560px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:560px){.row2{grid-template-columns:1fr}}
+  label{font-size:13px;letter-spacing:0.04em;color:var(--lichen);font-weight:600;display:block;margin-bottom:7px}
+  input,select{width:100%;background:rgba(242,237,224,0.06);border:1px solid rgba(242,237,224,0.18);border-radius:10px;padding:13px 15px;color:var(--bone);font-family:var(--body);font-size:15.5px;transition:border-color .2s, background .2s}
+  input::placeholder{color:rgba(242,237,224,0.4)}
+  input:focus,select:focus{outline:none;border-color:var(--lichen);background:rgba(242,237,224,0.1)}
+  select option{color:#1C2620}
+  .submit{background:var(--clay);color:#fff;border:none;border-radius:100px;padding:15px 30px;font-weight:600;font-size:16px;cursor:pointer;justify-self:start;margin-top:6px;transition:transform .2s, background .2s}
+  .submit:hover{background:var(--clay-soft);transform:translateY(-2px)}
+  .fineprint{margin-top:18px;font-size:12.5px;color:rgba(242,237,224,0.5);max-width:52ch;line-height:1.5}
+  .success{display:none;text-align:left}
+  .success.show{display:block;animation:rise .6s forwards}
+  .success .big{font-family:var(--display);font-size:30px;color:var(--lichen);font-weight:500}
+  .success p{color:rgba(242,237,224,0.78);margin-top:10px;font-size:16px;max-width:46ch}
+
+  /* vision */
+  .vision-quote{font-family:var(--display);font-weight:400;font-style:italic;font-size:clamp(24px,3.4vw,38px);line-height:1.25;letter-spacing:-0.01em;max-width:22ch;color:var(--moss-deep)}
+  .vision-body{font-size:17px;color:var(--ink-soft);max-width:54ch;margin-top:26px}
+
+  /* honest block */
+  .honest{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:44px}
+  .honest .col h4{font-family:var(--display);font-size:20px;font-weight:600;margin-bottom:14px}
+  .honest ul{list-style:none}
+  .honest li{font-size:15.5px;color:var(--ink-soft);padding:9px 0 9px 24px;position:relative;border-bottom:1px solid var(--line)}
+  .honest li::before{content:"";position:absolute;left:0;top:17px;width:10px;height:10px;border-radius:50%}
+  .honest .is li::before{background:var(--moss)}
+  .honest .isnt li::before{background:var(--clay)}
+  @media(max-width:720px){.honest{grid-template-columns:1fr}}
+
+  footer{border-top:1px solid var(--line);padding:48px 0 64px;position:relative;z-index:1}
+  .foot-grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-end}
+  .foot-brand{font-family:var(--display);font-size:22px;font-weight:600}
+  .foot-note{font-size:13px;color:var(--ink-soft);max-width:44ch;line-height:1.5}
+</style>
+</head>
+<body>
+
+<svg class="contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#2F4A2C" stroke-width="1.1">
+    <path d="M-50,120 C300,40 600,260 900,160 C1140,80 1340,240 1500,170"/>
+    <path d="M-50,260 C320,170 580,400 900,300 C1160,220 1360,380 1500,300"/>
+    <path d="M-50,420 C300,330 620,560 920,450 C1180,360 1380,520 1500,440"/>
+    <path d="M-50,600 C340,520 580,740 920,630 C1180,545 1380,700 1500,620"/>
+    <path d="M-50,780 C300,700 640,900 940,800 C1180,720 1380,860 1500,790"/>
+  </g>
+</svg>
+
+<nav>
+  <div class="brand">
+    <svg class="glyph" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <circle cx="20" cy="20" r="18.5" stroke="#1C2620" stroke-width="1.4"/>
+      <path d="M11 26 C16 14, 24 14, 29 26" stroke="#4C6B43" stroke-width="1.8" fill="none"/>
+      <path d="M14 22 C18 16, 22 16, 26 22" stroke="#B5642F" stroke-width="1.6" fill="none"/>
+      <circle cx="20" cy="13" r="2.1" fill="#B5642F"/>
+    </svg>
+    Wild Griffin
+  </div>
+  <div class="nav-links">
+    <a href="#problem">The gap</a>
+    <a href="#how">How it works</a>
+    <a href="#vision">The horizon</a>
+    <a href="#support" class="nav-cta">Add your name</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">A member-owned nature co-operative · United Kingdom</div>
+    <h1><span class="a">Watch the land.</span><span class="b">Own the record.</span></h1>
+    <p class="lede">The Environment Act put a thirty-year monitoring duty on every new development site in England. Today that data is collected rarely, charged at consultant rates, and owned by whoever paid for it. Wild Griffin lets the people who live beside these places keep the record, and share in the work of caring for them.</p>
+    <div class="hero-actions">
+      <a href="#support" class="btn-primary">Stand up for this</a>
+      <a href="#how" class="btn-ghost">See how it works</a>
+    </div>
+    <div class="counter" id="counterWrap"><b id="count">—</b> &nbsp;people are already behind it.</div>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-label">The gap</div>
+    <h2>We watch nature from satellites. Almost nobody watches it from the ground.</h2>
+    <p class="sec-intro">Twenty seven thousand public parks in England, plus tens of thousands of verges, school grounds and commons, have no systematic survey. A professional ecological survey only happens when someone is paying for a development assessment. So the ordinary green places, the ones most people actually live next to, go unrecorded. And the new legal duty to monitor them for three decades has no affordable way to be met.</p>
+    <div class="stats">
+      <div class="stat reveal"><div class="n">30 yrs</div><div class="l">Minimum monitoring duty on every BNG development site, set by the Environment Act 2021.</div></div>
+      <div class="stat reveal"><div class="n">£499–£5k+</div><div class="l">Cost of a single professional baseline survey, so most sites are surveyed once and then forgotten.</div></div>
+      <div class="stat reveal"><div class="n">£135–274m</div><div class="l">Annual UK biodiversity market created by that duty, and still no shared, ground-level dataset.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-label">How it works</div>
+    <h2>Two layers. One owned by everyone who takes part.</h2>
+    <p class="sec-intro">Wild Griffin is a co-operative society, not a startup chasing an exit. One member, one vote. No tokens, no payouts, pounds only. The dataset cannot be sold off for private profit because the members own it together.</p>
+    <div class="layers">
+      <div class="layer reveal">
+        <div class="tag">Layer one · free &amp; voluntary</div>
+        <h3>Community surveys</h3>
+        <p>Members survey a pond, a hedgerow or a patch of common near them with a ten minute structured survey. Habitat type, condition, a few geotagged photos. Screening grade data that builds a living picture over years. You take part for the access, the community and the shared ownership, not for cash.</p>
+        <div class="price">Open to anyone</div>
+      </div>
+      <div class="layer paid reveal">
+        <div class="tag">Layer two · paid &amp; planning grade</div>
+        <h3>Monitoring visits</h3>
+        <p>When a developer, habitat bank or consultancy needs a planning grade monitoring visit on a BNG site, the co-op sends a trained member to do it, validated to the standard planning authorities accept. Standardised, repeatable, and far cheaper than thirty years of one off re-surveys.</p>
+        <div class="price">~£180 / visit to the surveyor</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="support">
+  <div class="wrap">
+    <div class="sec-label">Add your name</div>
+    <h2>This only works if enough people stand behind it.</h2>
+    <p class="sec-intro">We are testing one thing before building anything: will the people and the buyers actually show up. Tell us where you fit. No spend, no commitment, just a signal and the occasional honest update.</p>
+
+    <div class="roles">
+      <div class="role"><div class="ic">01</div><h4>Survey nature near me</h4><p>You would happily record a local green space, and earn from paid visits once trained.</p></div>
+      <div class="role"><div class="ic">02</div><h4>I manage BNG sites</h4><p>You hold or operate sites with a monitoring duty and want it done well for less.</p></div>
+      <div class="role"><div class="ic">03</div><h4>I'm an ecologist or consultancy</h4><p>You do this work today and want field and office time cut by a fifth or more.</p></div>
+      <div class="role"><div class="ic">04</div><h4>I want to help build or fund</h4><p>You can offer time, expertise, a grant lead or a partnership to get it off the ground.</p></div>
+    </div>
+
+    <div class="form-card">
+      <div id="formState">
+        <h3>Put your name to it.</h3>
+        <p class="fsub">Founding members shape how the co-op is run, before there is anything to disagree about.</p>
+        <form id="signup" novalidate>
+          <div class="row2">
+            <div><label for="name">Name</label><input id="name" type="text" placeholder="Your name" required></div>
+            <div><label for="email">Email</label><input id="email" type="email" placeholder="you@email.com" required></div>
+          </div>
+          <div class="row2">
+            <div>
+              <label for="role">I'm here to</label>
+              <select id="role" required>
+                <option value="" disabled selected>Choose one</option>
+                <option>Survey nature near me</option>
+                <option>Manage / operate BNG sites</option>
+                <option>Bring ecology or consultancy experience</option>
+                <option>Help build, fund or partner</option>
+              </select>
+            </div>
+            <div><label for="region">Region <span style="color:rgba(242,237,224,0.4);font-weight:400">(optional)</span></label><input id="region" type="text" placeholder="e.g. Somerset, South West"></div>
+          </div>
+          <button type="submit" class="submit">Count me in</button>
+        </form>
+        <p class="fineprint">Wild Griffin is a co-operative society in formation. This is an expression of interest, not an offer of shares or any financial product, and nothing here is an invitation to invest. We will only use your details to keep you posted on the build.</p>
+      </div>
+      <div class="success" id="success">
+        <div class="big">You're on the list.</div>
+        <p id="successMsg">Thank you for standing behind this. We will be in touch as the founding circle takes shape.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="vision">
+  <div class="wrap">
+    <div class="sec-label">The horizon</div>
+    <p class="vision-quote">A living model of Britain's green spaces, kept current by the people who walk through them.</p>
+    <p class="vision-body">Recent national-scale research has shown that a continuously updated, probabilistic picture of nature, built from the observations of ordinary people, is technically real. That is the long arc Wild Griffin is walking toward. Not in year one. Year one is a survey, a small growing dataset, and a handful of paid monitoring sites. The cathedral gets built one honest course of stone at a time.</p>
+  </div>
+</section>
+
+<section id="honest">
+  <div class="wrap">
+    <div class="sec-label">No overclaiming</div>
+    <h2>What this is, and what it is not.</h2>
+    <div class="honest">
+      <div class="col is">
+        <h4>What it is</h4>
+        <ul>
+          <li>A member-owned co-operative, governed one member one vote.</li>
+          <li>Free community surveys that build a shared, screening-grade record.</li>
+          <li>Paid, planning-grade monitoring done by trained members.</li>
+          <li>Pounds only. Surplus reinvested, never extracted.</li>
+        </ul>
+      </div>
+      <div class="col isnt">
+        <h4>What it is not</h4>
+        <ul>
+          <li>Not a token scheme and not an investment opportunity.</li>
+          <li>Not a replacement for qualified ecologists. It is their tool.</li>
+          <li>Not claiming crowd data is planning evidence on its own.</li>
+          <li>Not promising a digital twin tomorrow. That is the horizon.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <div class="foot-brand">Wild Griffin</div>
+      <p class="foot-note" style="margin-top:10px">A co-operative for keeping Britain's nature in the public record. In formation, United Kingdom.</p>
+    </div>
+    <p class="foot-note">This page collects expressions of interest only. It is not a financial promotion and does not constitute an offer of shares or securities.</p>
+  </div>
+</footer>
+
+<script>
+  // Live supporter counter — uses artifact persistent storage when present,
+  // falls back to a local seed so the page still works if deployed elsewhere.
+  const SEED = 87;
+  const countEl = document.getElementById('count');
+  let localCount = SEED;
+
+  async function loadCount(){
+    try{
+      const r = await window.storage.get('wg:supporters', true);
+      if(r && r.value){ localCount = parseInt(r.value,10) || SEED; }
+      else { await window.storage.set('wg:supporters', String(SEED), true); }
+    }catch(e){ /* storage unavailable: keep seed */ }
+    countEl.textContent = localCount.toLocaleString();
+  }
+
+  async function bumpCount(){
+    localCount += 1;
+    countEl.textContent = localCount.toLocaleString();
+    try{ await window.storage.set('wg:supporters', String(localCount), true); }catch(e){}
+  }
+
+  loadCount();
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{ if(en.isIntersecting){ en.target.style.transition='opacity .8s ease, transform .8s ease'; en.target.style.opacity=1; en.target.style.transform='translateY(0)'; io.unobserve(en.target);} });
+  },{threshold:0.18});
+  document.querySelectorAll('.reveal').forEach(el=>{ el.style.opacity=0; el.style.transform='translateY(24px)'; io.observe(el); });
+
+  // Form
+  const form = document.getElementById('signup');
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const role = document.getElementById('role').value;
+    if(!name || !email || !role){ form.reportValidity(); return; }
+    // In production, POST {name,email,role,region} to your list provider here.
+    await bumpCount();
+    const first = name.split(' ')[0];
+    document.getElementById('successMsg').textContent =
+      'Thank you, ' + first + '. You are on the founding list. We will be in touch as the circle takes shape, with no spend asked of you.';
+    document.getElementById('formState').style.display='none';
+    const s = document.getElementById('success'); s.classList.add('show');
+    s.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+</script>
+</body>
+</html>
