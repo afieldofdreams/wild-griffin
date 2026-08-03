@@ -316,25 +316,26 @@
 </footer>
 
 <script>
-  // Live supporter counter — uses artifact persistent storage when present,
-  // falls back to a local seed so the page still works if deployed elsewhere.
-  const SEED = 87;
+  // Live supporter counter — the real number of signups, from the API.
   const countEl = document.getElementById('count');
-  let localCount = SEED;
+  const counterWrap = document.getElementById('counterWrap');
+
+  function renderCount(n){
+    if(typeof n === 'number' && n > 0){
+      countEl.textContent = n.toLocaleString();
+      counterWrap.style.display = '';
+    } else {
+      // No supporters yet: don't display a number we can't stand behind.
+      counterWrap.style.display = 'none';
+    }
+  }
 
   async function loadCount(){
     try{
-      const r = await window.storage.get('wg:supporters', true);
-      if(r && r.value){ localCount = parseInt(r.value,10) || SEED; }
-      else { await window.storage.set('wg:supporters', String(SEED), true); }
-    }catch(e){ /* storage unavailable: keep seed */ }
-    countEl.textContent = localCount.toLocaleString();
-  }
-
-  async function bumpCount(){
-    localCount += 1;
-    countEl.textContent = localCount.toLocaleString();
-    try{ await window.storage.set('wg:supporters', String(localCount), true); }catch(e){}
+      const r = await fetch('/api/supporters');
+      if(r.ok){ const d = await r.json(); renderCount(d.count); return; }
+    }catch(e){ /* network/API down */ }
+    renderCount(null);
   }
 
   loadCount();
@@ -347,14 +348,37 @@
 
   // Form
   const form = document.getElementById('signup');
+  const submitBtn = form.querySelector('.submit');
   form.addEventListener('submit', async (e)=>{
     e.preventDefault();
     const name = document.getElementById('name').value.trim();
     const email = document.getElementById('email').value.trim();
     const role = document.getElementById('role').value;
+    const region = document.getElementById('region').value.trim();
     if(!name || !email || !role){ form.reportValidity(); return; }
-    // In production, POST {name,email,role,region} to your list provider here.
-    await bumpCount();
+
+    submitBtn.disabled = true;
+    const original = submitBtn.textContent;
+    submitBtn.textContent = 'Adding you…';
+
+    let ok = false, count = null;
+    try{
+      const r = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name, email, role, region })
+      });
+      if(r.ok){ ok = true; try{ count = (await r.json()).count; }catch(e){} }
+    }catch(e){ /* network error */ }
+
+    if(!ok){
+      submitBtn.disabled = false;
+      submitBtn.textContent = original;
+      alert('Sorry — something went wrong saving your details. Please try again in a moment.');
+      return;
+    }
+
+    if(count != null) renderCount(count);
     const first = name.split(' ')[0];
     document.getElementById('successMsg').textContent =
       'Thank you, ' + first + '. You are on the founding list. We will be in touch as the circle takes shape, with no spend asked of you.';

@@ -1,50 +1,73 @@
 # web — Wild Griffin landing page
 
-`index.html` is the public landing page for Wild Griffin — a member-owned
-nature co-operative for keeping Britain's green spaces in the public record.
+The public landing page for Wild Griffin — a member-owned nature co-operative
+for keeping Britain's green spaces in the public record — plus a small service
+that captures founding-member signups.
 
-It is a single, self-contained static file: all CSS and JS are inline, fonts
-load from Google Fonts, and there is no build step. Open it directly or serve
-the folder with any static host.
+- `index.html` — the page (single file, inline CSS/JS)
+- `server.js` — Node HTTP service: serves the page and the signup API
+- `schema.sql` — the `signups` table (applied automatically on start)
+- `Dockerfile` — builds the Node service for Coolify
+
+## Endpoints
+
+| Method | Path              | Purpose                                          |
+| ------ | ----------------- | ------------------------------------------------ |
+| GET    | `/`               | the landing page                                 |
+| GET    | `/api/supporters` | `{ count }` — real number of signups             |
+| POST   | `/api/signup`     | store `{name,email,role,region}`, return `{count}` |
+| GET    | `/healthz`        | liveness + DB check                              |
+
+The supporter counter on the page shows the **real** signup count. If it's
+zero (or the API is unreachable) the counter is hidden rather than showing a
+number we can't stand behind. There is no hardcoded seed.
+
+Signups are idempotent on email (case-insensitive): submitting the same
+address again updates the row instead of inflating the count.
+
+## Run locally
 
 ```bash
-# preview locally
-python3 -m http.server --directory packages/web 8080
-# then visit http://localhost:8080
+# from repo root: start Postgres (port 5434)
+docker compose up -d postgres
+npm install
+
+# then serve the page + API
+cd packages/web
+DATABASE_URL="postgres://griffin:griffin@localhost:5434/wild_griffin" PORT=8099 npm start
+# visit http://localhost:8099
 ```
+
+## Environment
+
+| Var                  | Required | Default | Notes                                             |
+| -------------------- | -------- | ------- | ------------------------------------------------- |
+| `DATABASE_URL`       | yes      | —       | Postgres connection string                        |
+| `PORT`               | no       | `80`    | listen port                                       |
+| `DATABASE_SSL`       | no       | `false` | set `true` for a managed Postgres that needs TLS  |
+| `SUPPORTER_BASELINE` | no       | `0`     | number added to the real count for display. Keep 0 unless you deliberately want a non-zero floor — it's an explicit, auditable choice, not hidden padding. |
 
 ## Deploy (flight-deck / Coolify)
 
-Served as a static site via the `Dockerfile` here (`nginx:alpine`), following
-the Crox flight-deck deploy playbook. Target domain: **wildgriffin.com**.
+Target domain: **wildgriffin.com**. DNS/zone already set (apex + www proxied to
+the flight-deck droplet, Full strict SSL).
 
-Because `wildgriffin.com` is a *new* Cloudflare zone (not `*.crox.io`), it
-needs a one-time zone onboarding that the standard playbook skips:
+1. **Postgres** — Coolify → the Flight Deck project → New Resource → Postgres.
+   Note its internal connection string. Enable Backups → S3 → `B2-flight-deck-backups`.
+2. **App** — New Resource → repo `afieldofdreams/wild-griffin`, branch `main` →
+   Build Pack **Dockerfile** → Base Directory `/packages/web` → Port **80** →
+   Domain `https://wildgriffin.com` → enable **Auto Deploy**.
+3. **Env** — set `DATABASE_URL` on the app resource to the Postgres from step 1
+   (use Coolify's internal service hostname, not localhost).
+4. Deploy. `schema.sql` runs automatically on first boot.
 
-1. **Cloudflare zone** — add `wildgriffin.com` as a new site in Cloudflare.
-2. **Nameservers** — at GoDaddy (registrar), point the domain's nameservers at
-   the two Cloudflare provides. Registration stays at GoDaddy; only DNS moves.
-3. **DNS records** — `A @` and `A www` → the flight-deck droplet reserved IP
-   (`188.166.137.121`), both proxied. SSL mode: Full (strict).
-4. **Origin cert** — issue a Cloudflare Origin Certificate for `wildgriffin.com`
-   (the existing Traefik default cert only covers `*.crox.io`), or let Coolify
-   issue Let's Encrypt for the host.
-5. **Coolify resource** — New Resource → this repo, branch as deployed →
-   Build Pack: **Dockerfile** (must set manually) → Base Directory:
-   `/packages/web` → Port: **80** → Domain: `https://wildgriffin.com` →
-   enable **Auto Deploy**.
-
-Verify: `wildgriffin.com` returns 200 with a `cf-ray` header; a push to the
-deployed branch triggers a Coolify redeploy.
+Verify: `wildgriffin.com` returns 200 with a `cf-ray` header; submitting the
+form increments the count and lands a row in `signups`.
 
 ## Notes
 
-- Source of truth: the `wild-griffin-landing-page.html` attachment on the
-  "Wild Griffin" node in Fibery. `index.html` is that page, committed verbatim.
-- The supporter counter uses `window.storage` (the artifact runtime). Outside
-  that runtime it falls back to a local seed, so the page still renders — the
-  live count is cosmetic until wired to a real store.
-- **The sign-up form saves nothing yet.** The `submit` handler in the inline
-  `<script>` is a front-end stub. Wire it to a real list/CRM endpoint (e.g. a
-  small backend that pushes into Resend) before this page is genuinely live —
-  otherwise every signup is lost.
+- Source of truth for the page copy: the `wild-griffin-landing-page.html`
+  attachment on the "Wild Griffin" node in Fibery.
+- Exporting signups: they're plain rows in the `signups` table — query or
+  `COPY ... TO` as needed. A future step could push them into Resend for
+  broadcasts; the DB stays the durable record of truth either way.
